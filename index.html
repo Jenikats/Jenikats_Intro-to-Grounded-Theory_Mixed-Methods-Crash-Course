@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mixed Methods Crash Course — Grounded Theory &amp; Qualitative Analysis</title>
+<style>
+:root {
+  --navy:#1B3A6B; --gold:#C9A84C; --teal:#2A8C7A;
+  --slate:#4A5568; --light:#F0F4F8; --gold-bg:#FDF6E3;
+  --teal-bg:#E6F4F1; --white:#ffffff; --text:#2D3748;
+  --cgold:#8B6914;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:'Segoe UI',Arial,sans-serif;
+  background:#0f0f23;
+  height:100vh;display:flex;flex-direction:column;
+  overflow:hidden;align-items:center;
+}
+#shell{
+  width:100%;max-width:1100px;height:100vh;
+  display:flex;flex-direction:column;
+}
+
+/* ── TOP BAR ── */
+#top-bar{
+  background:rgba(27,58,107,.95);color:white;
+  padding:8px 20px;display:flex;align-items:center;gap:12px;
+  border-bottom:3px solid var(--gold);flex-shrink:0;
+}
+#top-bar .lab{font-size:.78em;font-weight:700;letter-spacing:.5px;color:rgba(255,255,255,.7);white-space:nowrap}
+#top-bar .title{font-size:.88em;font-weight:700;color:var(--gold);white-space:nowrap}
+#progress-bar{flex:1;height:6px;background:rgba(255,255,255,.15);border-radius:3px;min-width:60px}
+#progress-fill{height:100%;background:var(--gold);border-radius:3px;transition:width .3s}
+#slide-counter{font-size:.78em;color:rgba(255,255,255,.6);white-space:nowrap;min-width:48px;text-align:right}
+
+/* ── STAGE ── */
+#stage{position:relative;flex:1;overflow:hidden}
+
+/* ── SLIDES ── */
+.slide{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  padding:22px 32px 14px;opacity:0;pointer-events:none;
+  transition:opacity .22s;
+  background:linear-gradient(135deg,#1a1a3e 0%,#162840 100%);
+  color:white;overflow-y:auto;
+}
+.slide.active{opacity:1;pointer-events:auto}
+.slide-cover{background:linear-gradient(135deg,#0D0D2B 0%,#0d1f3c 100%)}
+.slide-section{background:linear-gradient(135deg,#0a1a2a 0%,#081520 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+
+/* ── TYPOGRAPHY ── */
+.slide-title{font-size:1.55em;font-weight:700;color:var(--gold);margin-bottom:4px;line-height:1.2}
+.sub-title{font-size:.88em;color:rgba(255,255,255,.65);margin-bottom:14px}
+.big-number{font-size:9em;font-weight:900;color:var(--gold);opacity:.08;
+  position:absolute;right:32px;top:10px;line-height:1;pointer-events:none}
+.section-label{
+  font-size:.75em;font-weight:700;letter-spacing:3px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:12px
+}
+.section-title{font-size:2.6em;font-weight:900;color:white;line-height:1.15;margin-bottom:10px}
+.section-sub{font-size:1em;color:rgba(255,255,255,.6);font-style:italic}
+
+/* ── CARDS ── */
+.card{background:rgba(255,255,255,.08);border-radius:10px;padding:14px 16px;
+  border:1px solid rgba(255,255,255,.12)}
+.card.gold{background:rgba(201,168,76,.12);border-color:rgba(201,168,76,.3)}
+.card.teal{background:rgba(42,140,122,.15);border-color:rgba(42,140,122,.4)}
+.card.navy{background:rgba(27,58,107,.25);border-color:rgba(27,58,107,.5)}
+.card-head{font-size:.82em;font-weight:700;color:var(--gold);margin-bottom:8px;letter-spacing:.3px}
+.card.teal .card-head{color:#6FD8C4}
+.card.navy .card-head{color:#9DB8E8}
+
+/* ── GRIDS ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+@media(max-width:700px){
+  .grid-2,.grid-3,.grid-4{grid-template-columns:1fr}
+}
+
+/* ── CONTENT LIST ── */
+.content-list{list-style:none;padding-left:0;margin:0}
+.content-list li{padding:3px 0 3px 20px;position:relative;font-size:.88em;
+  color:rgba(255,255,255,.87);line-height:1.5}
+.content-list li::before{content:'▸';color:var(--gold);position:absolute;left:0}
+
+/* ── QUOTE / NOTE ── */
+.quote-box{
+  background:rgba(255,255,255,.06);border-left:4px solid var(--gold);
+  border-radius:0 8px 8px 0;padding:12px 16px;margin-bottom:16px;
+  font-style:italic;font-size:.9em;color:rgba(255,255,255,.85);line-height:1.6
+}
+.quote-box cite{display:block;margin-top:6px;font-size:.82em;
+  color:var(--gold);font-style:normal;font-weight:700}
+.note{
+  background:rgba(42,140,122,.15);border-left:4px solid var(--teal);
+  border-radius:0 8px 8px 0;padding:10px 14px;font-size:.85em;
+  color:rgba(255,255,255,.85);margin:10px 0
+}
+.banner{
+  background:rgba(42,140,122,.15);border:1px solid rgba(42,140,122,.3);
+  border-radius:8px;padding:10px 14px;font-size:.85em;
+  color:rgba(255,255,255,.85);margin-bottom:14px;font-style:italic
+}
+.gold-banner{
+  background:rgba(201,168,76,.15);border:1px solid rgba(201,168,76,.3);
+  border-radius:8px;padding:10px 14px;font-size:.85em;
+  color:rgba(255,255,255,.9);margin-bottom:14px;font-weight:700
+}
+
+/* ── ACTIVITY / REFLECTION ── */
+.activity-label{
+  font-size:.75em;font-weight:700;color:var(--gold);
+  letter-spacing:1px;text-transform:uppercase;margin-bottom:8px
+}
+.prompt-row{margin-bottom:14px}
+.prompt-q{font-size:.87em;font-weight:700;color:white;margin-bottom:3px}
+.prompt-hint{font-size:.78em;color:rgba(255,255,255,.5);font-style:italic;margin-bottom:6px}
+.reflection-area{
+  width:100%;border:2px solid rgba(201,168,76,.35);border-radius:8px;
+  padding:10px 12px;background:rgba(0,0,0,.3);color:white;
+  font-family:inherit;font-size:.87em;resize:vertical;min-height:70px;
+  transition:border-color .2s
+}
+.reflection-area:focus{outline:none;border-color:rgba(201,168,76,.7)}
+.reflection-save{
+  background:var(--teal);color:white;border:none;border-radius:6px;
+  padding:6px 14px;cursor:pointer;font-size:.82em;font-weight:700;
+  margin-top:5px;transition:background .2s
+}
+.reflection-save:hover{background:#1f6b5c}
+.saved-msg{display:none;font-size:.78em;color:#6FD8C4;margin-left:8px;font-weight:700}
+
+/* ── TRANSCRIPT ── */
+.transcript-box{
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;overflow:hidden;margin-bottom:14px
+}
+.transcript-head{
+  background:rgba(27,58,107,.6);padding:8px 14px;font-size:.78em;
+  font-weight:700;color:rgba(255,255,255,.8);letter-spacing:.3px;
+  border-bottom:1px solid rgba(255,255,255,.1)
+}
+.transcript-body{padding:14px}
+.t-line{margin-bottom:10px;font-size:.87em;line-height:1.65}
+.speaker-i{font-weight:700;color:#6FD8C4}
+.speaker-p{font-weight:700;color:#F5D78B}
+.hl{background:rgba(201,168,76,.25);border-radius:3px;padding:0 3px;font-weight:700}
+
+/* ── CODE CHIPS ── */
+.code-chip{
+  display:flex;align-items:center;gap:8px;
+  background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);
+  border-left:4px solid var(--gold);border-radius:0 6px 6px 0;
+  padding:5px 10px;margin:4px 0;font-size:.82em
+}
+.code-chip.teal{background:rgba(42,140,122,.12);border-color:rgba(42,140,122,.3);border-left-color:var(--teal)}
+.code-chip.navy{background:rgba(27,58,107,.2);border-color:rgba(27,58,107,.4);border-left-color:#5B87D8}
+.chip-label{font-weight:700;color:var(--gold);flex:1}
+.code-chip.teal .chip-label{color:#6FD8C4}
+.code-chip.navy .chip-label{color:#9DB8E8}
+.chip-ref{font-size:.78em;color:rgba(255,255,255,.4)}
+
+/* ── CODING ROWS ── */
+.coding-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:600px){.coding-row{grid-template-columns:1fr}}
+.coding-excerpt{border-radius:8px;overflow:hidden;display:flex}
+.pid-bar{width:56px;flex-shrink:0;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:.85em;color:white}
+.excerpt-text{flex:1;padding:12px;font-size:.83em;font-style:italic;
+  line-height:1.6;color:rgba(255,255,255,.85);background:rgba(0,0,0,.25)}
+.code-input-box{border-radius:8px;overflow:hidden;display:flex;flex-direction:column}
+.code-input-head{padding:7px 12px;font-size:.75em;font-weight:700;color:white}
+.code-input-body{flex:1;padding:8px}
+
+/* ── THEORY ITEMS ── */
+.theory-item{border-radius:8px;overflow:hidden}
+.theory-head{padding:9px 12px;font-size:.8em;font-weight:700;color:white;line-height:1.3}
+.theory-body{padding:9px 12px;font-size:.8em;color:rgba(255,255,255,.78);line-height:1.5;background:rgba(255,255,255,.04)}
+
+/* ── NIGRESCENCE STAGES ── */
+.stages-row{display:flex;gap:8px;margin-bottom:16px;flex-wrap:nowrap;overflow-x:auto}
+.stage-block{flex:1;min-width:120px;border-radius:8px;overflow:hidden}
+.stage-head{padding:8px;font-size:.75em;font-weight:700;color:white;text-align:center;line-height:1.3}
+.stage-body{padding:8px;font-size:.77em;color:rgba(255,255,255,.75);line-height:1.5;background:rgba(255,255,255,.05)}
+.stage-arrow{display:flex;align-items:center;justify-content:center;
+  font-size:1.4em;color:rgba(255,255,255,.3);flex-shrink:0;align-self:center}
+
+/* ── COVER SPECIFIC ── */
+.cover-eyebrow{font-size:.75em;font-weight:700;letter-spacing:4px;
+  color:var(--gold);text-transform:uppercase;margin-bottom:14px}
+.cover-title{font-size:clamp(42px,6vw,72px);font-weight:900;color:white;
+  line-height:1.05;margin-bottom:14px}
+.cover-subtitle{font-size:clamp(17px,2.2vw,26px);color:#6FD8C4;margin-bottom:24px}
+.cover-meta{font-size:.9em;color:rgba(255,255,255,.65);margin-bottom:6px}
+.cover-tags{font-size:.78em;color:rgba(255,255,255,.4);font-style:italic;margin-bottom:32px}
+.cover-steps{display:flex;gap:0;margin-top:20px;flex-wrap:wrap}
+.cover-step{flex:1;min-width:130px;background:rgba(255,255,255,.05);
+  border-top:3px solid var(--gold);padding:14px 16px;transition:background .2s}
+.cover-step:nth-child(even){border-top-color:var(--teal)}
+.cover-step:hover{background:rgba(255,255,255,.09)}
+.cs-num{font-size:1.6em;font-weight:900;color:var(--gold);line-height:1}
+.cover-step:nth-child(even) .cs-num{color:#6FD8C4}
+.cs-label{font-size:.78em;font-weight:700;color:white;margin-top:5px}
+.cs-desc{font-size:.72em;color:rgba(255,255,255,.45);margin-top:3px}
+
+/* ── CLOSING SPECIFIC ── */
+.close-title{font-size:clamp(36px,6vw,68px);font-weight:900;color:white;
+  line-height:1;margin-bottom:16px}
+.close-sub{font-size:1.1em;color:#6FD8C4;margin-bottom:32px;line-height:1.5}
+.close-divider{height:3px;background:var(--teal);margin-bottom:30px;border-radius:2px}
+.close-items{display:flex;flex-direction:column;gap:16px;max-width:680px}
+.close-item{display:flex;gap:14px;align-items:flex-start}
+.close-num{width:34px;height:34px;flex-shrink:0;background:var(--gold);
+  border-radius:6px;display:flex;align-items:center;justify-content:center;
+  font-weight:900;font-size:1em;color:#0D0D2B}
+.close-text{font-size:.95em;color:rgba(255,255,255,.85);padding-top:7px;line-height:1.4}
+
+/* ── ROADMAP CARDS ── */
+.roadmap-card{border-radius:10px;overflow:hidden}
+.roadmap-head{padding:10px 12px;font-size:.82em;font-weight:700;color:white;text-align:center}
+.roadmap-body{padding:10px 12px;background:rgba(255,255,255,.06);font-size:.82em;
+  color:rgba(255,255,255,.8);line-height:1.6}
+
+/* ── KEY QUESTION ── */
+.key-q{
+  background:rgba(201,168,76,.12);border:1px solid rgba(201,168,76,.3);
+  border-radius:10px;padding:14px 18px;margin:12px 0
+}
+.key-q-label{font-size:.75em;font-weight:700;color:var(--gold);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:6px}
+.key-q-text{font-size:.87em;color:rgba(255,255,255,.85);font-style:italic;line-height:1.6}
+
+/* ── BOTTOM NAV ── */
+#nav{
+  background:rgba(27,58,107,.9);padding:8px 20px;
+  display:flex;align-items:center;gap:10px;
+  border-top:2px solid rgba(201,168,76,.3);flex-shrink:0
+}
+.nav-btn{
+  background:var(--gold);color:#2a1800;border:none;border-radius:6px;
+  padding:7px 18px;font-weight:700;cursor:pointer;font-size:.85em;
+  transition:background .2s
+}
+.nav-btn:hover{background:#b8922a}
+.nav-btn:disabled{background:rgba(255,255,255,.15);color:rgba(255,255,255,.35);cursor:not-allowed}
+#dots{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}
+.dot{width:9px;height:9px;border-radius:50%;background:rgba(255,255,255,.25);
+  cursor:pointer;border:none;transition:all .2s;padding:0}
+.dot.visited{background:rgba(201,168,76,.5)}
+.dot.current{background:var(--gold);transform:scale(1.3)}
+</style>
+</head>
+<body>
+<div id="shell">
+
+<!-- TOP BAR -->
+<div id="top-bar">
+  <span class="lab">Black Families &amp; Racial Justice Study</span>
+  <span class="title">Mixed Methods Crash Course</span>
+  <div id="progress-bar"><div id="progress-fill" style="width:3%"></div></div>
+  <span id="slide-counter">1 / 35</span>
+</div>
+
+<!-- STAGE -->
+<div id="stage">
+
+<!-- ══════════════════════════════════════════
+  S1 · COVER
+══════════════════════════════════════════ -->
+<div class="slide slide-cover active" id="s1">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+    <div class="cover-eyebrow">Research Assistant</div>
+    <div class="cover-title">Grounded Theory &amp;<br>Qualitative Analysis</div>
+    <div class="cover-subtitle">Mixed Methods Crash Course</div>
+    <div class="cover-meta">Black Families &amp; Racial Justice Study</div>
+    <div class="cover-tags">Reading Transcripts &nbsp;·&nbsp; Open Coding &nbsp;·&nbsp; Racial Identity Theory &nbsp;·&nbsp; Positionality</div>
+    <div class="cover-steps">
+      <div class="cover-step"><div class="cs-num">01</div><div class="cs-label">Your Role</div><div class="cs-desc">First analyst of the adolescent data</div></div>
+      <div class="cover-step"><div class="cs-num">02</div><div class="cs-label">Positionality</div><div class="cs-desc">Acknowledge your lens</div></div>
+      <div class="cover-step"><div class="cs-num">03</div><div class="cs-label">Grounded Theory</div><div class="cs-desc">Build theory from data</div></div>
+      <div class="cover-step"><div class="cs-num">04</div><div class="cs-label">Code &amp; Connect</div><div class="cs-desc">Label &amp; link to theory</div></div>
+      <div class="cover-step"><div class="cs-num">05</div><div class="cs-label">Present</div><div class="cs-desc">Positionality + analysis</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S2 · SECTION 01 BREAK: YOUR ROLE
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s2">
+  <div class="big-number">01</div>
+  <div class="section-label">Section 01</div>
+  <div class="section-title">Your Role as a<br>Qualitative Researcher</div>
+  <div class="section-sub">What it means to be first into the data — and why that matters</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S3 · QUANTITATIVE vs QUALITATIVE
+══════════════════════════════════════════ -->
+<div class="slide" id="s3">
+  <div class="slide-title">Quantitative vs. Qualitative Research</div>
+  <div class="sub-title">Section 01 — Your Role</div>
+  <div class="grid-2">
+    <div class="card navy">
+      <div class="card-head">Quantitative (QUAN)</div>
+      <ul class="content-list">
+        <li>Numbers, scales, statistics</li>
+        <li>Tests hypotheses — confirms or disconfirms</li>
+        <li>Seeks generalizability across large samples</li>
+        <li>Controls for variables to isolate effects</li>
+        <li>Asks: <em>"How many?"</em> and <em>"How much?"</em></li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Qualitative (QUAL)</div>
+      <ul class="content-list">
+        <li>Words, stories, meanings, experiences</li>
+        <li>Generates theory from what emerges in data</li>
+        <li>Values depth over breadth — one voice matters</li>
+        <li>Honors context, complexity, and nuance</li>
+        <li>Asks: <em>"How?" "Why?"</em> and <em>"What does it mean?"</em></li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">In this study, you are doing <strong>qualitative</strong> work. Every word a participant says is data. Your job is to listen deeply and let the data speak.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S4 · ABOUT THE STUDY
+══════════════════════════════════════════ -->
+<div class="slide" id="s4">
+  <div class="slide-title">About the Black Families &amp; Racial Justice Study</div>
+  <div class="sub-title">Section 01 — Your Role</div>
+  <div class="quote-box">
+    "This work is important to better understand the experiences of Black families and the conversations families are having about race and racism in America."
+    <cite>— Interview Protocol, BFRJ Study</cite>
+  </div>
+  <div class="grid-3">
+    <div class="card teal">
+      <div class="card-head">Study Focus</div>
+      <ul class="content-list">
+        <li>How do Black adolescents develop racial identity?</li>
+        <li>How do parents talk to kids about race &amp; racism?</li>
+        <li>Impact of vicarious racial violence</li>
+        <li>Cohort 1 (older) + Cohort 2 (adolescent)</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Your Data</div>
+      <ul class="content-list">
+        <li>Adolescent interview transcripts</li>
+        <li>Youth ages ~14–17, Missouri</li>
+        <li>Conducted by Ivy, Marlena &amp; team</li>
+        <li>Audio + video recordings with transcripts</li>
+        <li><strong>You are the first analyst</strong></li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Your Job</div>
+      <ul class="content-list">
+        <li>Read every transcript carefully</li>
+        <li>Code what you see with a GT approach</li>
+        <li>Watch videos if language is unclear</li>
+        <li>Ask questions — be curious!</li>
+        <li>No right or wrong answers at this stage</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S5 · SECTION 02 BREAK: POSITIONALITY
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s5">
+  <div class="big-number">02</div>
+  <div class="section-label">Section 02</div>
+  <div class="section-title">Positionality:<br>Where You Stand</div>
+  <div class="section-sub">Acknowledging your lens before you enter the data</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S6 · WHAT IS POSITIONALITY
+══════════════════════════════════════════ -->
+<div class="slide" id="s6">
+  <div class="slide-title">What Is Positionality &amp; Why It Matters</div>
+  <div class="sub-title">Section 02 — Positionality</div>
+  <div class="quote-box">
+    "Researchers carry into inquiry a set of beliefs, assumptions, and values — their positionality. Acknowledging this is not a weakness; it is an ethical responsibility."
+    <cite>— Charmaz, <em>Constructing Grounded Theory</em></cite>
+  </div>
+  <div class="grid-2">
+    <div class="card gold">
+      <div class="card-head">What Is Positionality?</div>
+      <ul class="content-list">
+        <li>Your social identities: race, gender, class, religion</li>
+        <li>Your prior experiences and knowledge</li>
+        <li>Your assumptions about the topic before you start</li>
+        <li>The lens through which you interpret what you read</li>
+        <li><em>"Where are YOU in this data?"</em></li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Why It Matters Here</div>
+      <ul class="content-list">
+        <li>You're reading about Black adolescent experiences</li>
+        <li>Your own racial identity will shape what you notice</li>
+        <li>It's okay — the goal is to be <strong>aware</strong> of it</li>
+        <li>Acknowledging your lens makes your analysis stronger</li>
+        <li>Dr. Martin's team uses intentional, emancipatory research</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S7 · POSITIONALITY STATEMENT ELEMENTS
+══════════════════════════════════════════ -->
+<div class="slide" id="s7">
+  <div class="slide-title">What a Strong Positionality Statement Includes</div>
+  <div class="sub-title">Section 02 — Positionality</div>
+  <div class="grid-2" style="margin-top:8px">
+    <div class="card navy">
+      <div class="card-head">Elements to Include</div>
+      <ul class="content-list">
+        <li>Your social identities (race, gender, class, background)</li>
+        <li>Your relationship to the topic — what do YOU know about racial discrimination?</li>
+        <li>Assumptions you held BEFORE reading the data</li>
+        <li>How your lens shaped what you noticed in the transcripts</li>
+        <li>How you plan to manage your positionality going forward</li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Example Opening Lines</div>
+      <div style="font-style:italic;color:rgba(255,255,255,.78);font-size:.85em;line-height:2">
+        <div>"As a [identity] researcher, I approach these transcripts with…"</div>
+        <div>"I first learned about racism through…"</div>
+        <div>"Before reading these interviews, I assumed…"</div>
+        <div>"What surprised me most was…"</div>
+        <div>"This shaped how I approach coding by…"</div>
+      </div>
+      <div style="margin-top:10px;font-size:.8em;color:#6FD8C4;font-weight:700">Length: 1–2 paragraphs; honest and specific</div>
+    </div>
+  </div>
+  <div class="gold-banner">Activity coming on the next two slides — respond to each prompt honestly. Your answers save automatically.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S8 · POSITIONALITY ACTIVITY (Q1–Q2)
+══════════════════════════════════════════ -->
+<div class="slide" id="s8">
+  <div class="slide-title">Activity: Draft Your Positionality Statement</div>
+  <div class="sub-title">Section 02 — Positionality · Prompts 1–2 of 5</div>
+  <div class="activity-label">Your responses are saved in your browser</div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">1. How do you identify?</div>
+    <div class="prompt-hint">Race, ethnicity, gender, class — identities most central to you</div>
+    <textarea class="reflection-area" id="pos-1" placeholder="Write here…" rows="3"></textarea>
+    <button class="reflection-save" onclick="saveReflection('pos-1','sv-pos-1')">Save ✓</button>
+    <span class="saved-msg" id="sv-pos-1">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">2. What did you know about race/racism before this study?</div>
+    <div class="prompt-hint">From your life, community, education</div>
+    <textarea class="reflection-area" id="pos-2" placeholder="Write here…" rows="3"></textarea>
+    <button class="reflection-save" onclick="saveReflection('pos-2','sv-pos-2')">Save ✓</button>
+    <span class="saved-msg" id="sv-pos-2">Saved!</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S9 · POSITIONALITY ACTIVITY (Q3–Q5)
+══════════════════════════════════════════ -->
+<div class="slide" id="s9">
+  <div class="slide-title">Draft Your Positionality Statement (continued)</div>
+  <div class="sub-title">Section 02 — Positionality · Prompts 3–5 of 5</div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">3. What surprised you reading the transcripts?</div>
+    <div class="prompt-hint">What did you expect vs. what you actually found?</div>
+    <textarea class="reflection-area" id="pos-3" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('pos-3','sv-pos-3')">Save ✓</button>
+    <span class="saved-msg" id="sv-pos-3">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">4. What assumptions might shape your analysis?</div>
+    <div class="prompt-hint">What are you bringing to the data you should be aware of?</div>
+    <textarea class="reflection-area" id="pos-4" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('pos-4','sv-pos-4')">Save ✓</button>
+    <span class="saved-msg" id="sv-pos-4">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">5. How will you manage your positionality going forward?</div>
+    <div class="prompt-hint">Memos, checking in with the team, bracketing assumptions</div>
+    <textarea class="reflection-area" id="pos-5" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('pos-5','sv-pos-5')">Save ✓</button>
+    <span class="saved-msg" id="sv-pos-5">Saved!</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S10 · SECTION 03 BREAK: GROUNDED THEORY
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s10">
+  <div class="big-number">03</div>
+  <div class="section-label">Section 03</div>
+  <div class="section-title">Introduction to<br>Grounded Theory</div>
+  <div class="section-sub">Building theory from data — not testing it</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S11 · WHAT IS GT
+══════════════════════════════════════════ -->
+<div class="slide" id="s11">
+  <div class="slide-title">What Is Grounded Theory?</div>
+  <div class="sub-title">Section 03 — Grounded Theory</div>
+  <div class="quote-box">
+    "Grounded theory is a qualitative research methodology that develops theory inductively from systematically collected data, rather than testing pre-existing hypotheses."
+    <cite>— Glaser &amp; Strauss (1967)</cite>
+  </div>
+  <div class="grid-3">
+    <div class="card teal">
+      <div class="card-head">Key Principle</div>
+      <ul class="content-list">
+        <li>Theory emerges FROM the data</li>
+        <li>You do NOT start with a hypothesis to test</li>
+        <li>You start by listening — then building</li>
+        <li>The data leads you, not the other way around</li>
+        <li>Even one participant's voice has value</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Core Practices</div>
+      <ul class="content-list">
+        <li>Open coding — labeling what you see</li>
+        <li>Constant comparison — comparing across transcripts</li>
+        <li>Memo writing — documenting your thinking</li>
+        <li>Theoretical sampling — following the data trail</li>
+        <li>Saturation — when no new insights emerge</li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">When to Use It</div>
+      <ul class="content-list">
+        <li>Topic is under-researched or complex</li>
+        <li>You want to GENERATE theory, not test it</li>
+        <li>Asking "how?" and "why?" questions</li>
+        <li>Participants' experiences are the source of truth</li>
+        <li>This study: first look at adolescent data!</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S12 · THE THREE GT VARIANTS
+══════════════════════════════════════════ -->
+<div class="slide" id="s12">
+  <div class="slide-title">The Three Variants of Grounded Theory</div>
+  <div class="sub-title">Section 03 — Grounded Theory</div>
+  <div class="grid-3" style="margin-top:10px">
+    <div class="card navy">
+      <div class="card-head">Classic (Glaserian)</div>
+      <ul class="content-list">
+        <li>Let theory emerge without forcing categories</li>
+        <li>Delay literature review to avoid bias</li>
+        <li>Trust the data to lead to theory</li>
+        <li>Strong inductive approach</li>
+        <li>Can feel unstructured for beginners</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Straussian</div>
+      <ul class="content-list">
+        <li>More structured, step-by-step procedures</li>
+        <li>Open → Axial → Selective coding stages</li>
+        <li>Literature review can begin early</li>
+        <li>Great for learning — clear roadmap</li>
+        <li>Strauss &amp; Corbin (1990, 1998)</li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Constructivist (Charmaz) ★</div>
+      <ul class="content-list">
+        <li>Theory is co-constructed by researcher + data</li>
+        <li>YOUR positionality shapes what you see</li>
+        <li>Reflexive — you are part of the analysis</li>
+        <li>Honors social context and power dynamics</li>
+        <li><strong>Best fit for racial identity research</strong></li>
+      </ul>
+    </div>
+  </div>
+  <div class="gold-banner">★ We use Constructivist GT (Charmaz) for this study — your perspective is an asset, not a bias to eliminate</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S13 · THE GT CYCLE
+══════════════════════════════════════════ -->
+<div class="slide" id="s13">
+  <div class="slide-title">The GT Cycle: How It Works in Practice</div>
+  <div class="sub-title">Section 03 — Grounded Theory</div>
+  <div style="display:flex;gap:6px;align-items:stretch;margin:16px 0;flex-wrap:wrap">
+    <div class="card teal" style="flex:1;min-width:120px;text-align:center">
+      <div style="font-size:.8em;font-weight:700;color:#6FD8C4;margin-bottom:6px">Read &amp; Collect</div>
+      <div style="font-size:.8em;color:rgba(255,255,255,.75)">Read transcripts deeply</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="card gold" style="flex:1;min-width:120px;text-align:center">
+      <div style="font-size:.8em;font-weight:700;color:var(--gold);margin-bottom:6px">Open Code</div>
+      <div style="font-size:.8em;color:rgba(255,255,255,.75)">Label what you see, line by line</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="card teal" style="flex:1;min-width:120px;text-align:center">
+      <div style="font-size:.8em;font-weight:700;color:#6FD8C4;margin-bottom:6px">Write Memos</div>
+      <div style="font-size:.8em;color:rgba(255,255,255,.75)">Document your thinking &amp; questions</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="card gold" style="flex:1;min-width:120px;text-align:center">
+      <div style="font-size:.8em;font-weight:700;color:var(--gold);margin-bottom:6px">Compare &amp; Revise</div>
+      <div style="font-size:.8em;color:rgba(255,255,255,.75)">Across transcripts — what repeats?</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="card navy" style="flex:1;min-width:120px;text-align:center">
+      <div style="font-size:.8em;font-weight:700;color:#9DB8E8;margin-bottom:6px">Develop Theory</div>
+      <div style="font-size:.8em;color:rgba(255,255,255,.75)">Patterns become concepts &amp; themes</div>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:center;font-size:1.5em;color:var(--teal);padding:0 4px">↺</div>
+  </div>
+  <div class="note">This cycle repeats until you reach <strong>saturation</strong> — when no new insights are emerging from the data. That's when you know you've coded enough.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S14 · MEMO WRITING
+══════════════════════════════════════════ -->
+<div class="slide" id="s14">
+  <div class="slide-title">Writing Memos: Documenting Your Thinking</div>
+  <div class="sub-title">Section 03 — Grounded Theory</div>
+  <div class="quote-box">
+    "Memos are short, informal documents where the researcher records insights, questions, hypotheses, and decisions throughout the coding and analysis process. Write them continuously."
+    <cite>— Birks &amp; Mills (2015)</cite>
+  </div>
+  <div class="grid-2">
+    <div class="card teal">
+      <div class="card-head">Types of Memos</div>
+      <ul class="content-list">
+        <li><strong>Code memos</strong> — explain what a code means</li>
+        <li><strong>Theoretical memos</strong> — track emerging patterns</li>
+        <li><strong>Reflexive memos</strong> — your reactions to the data</li>
+        <li><strong>Process memos</strong> — decisions you made and why</li>
+        <li><strong>Question memos</strong> — things to follow up on</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">A Sample Memo</div>
+      <div style="font-style:italic;font-size:.82em;color:rgba(255,255,255,.8);line-height:1.7">
+        <p><strong style="color:var(--gold)">Code: "Emotional Minimizing"</strong></p>
+        <p>I've now seen 3 participants say "I don't care" or "it didn't affect me" right after describing discrimination. Is this a coping strategy? Or true indifference?</p>
+        <p>Cross's Nigrescence theory calls this Pre-Encounter — but maybe it's something else.</p>
+        <p>Follow up: ask Dr. Martin's team whether emotional minimizing is a pattern in the literature.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S15 · SECTION 04 BREAK: TRANSCRIPTS
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s15">
+  <div class="big-number">04</div>
+  <div class="section-label">Section 04</div>
+  <div class="section-title">Reading the<br>Transcripts</div>
+  <div class="section-sub">Active reading strategies for qualitative data</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S16 · HOW TO APPROACH A TRANSCRIPT
+══════════════════════════════════════════ -->
+<div class="slide" id="s16">
+  <div class="slide-title">How to Approach a Transcript</div>
+  <div class="sub-title">Section 04 — Reading Transcripts</div>
+  <div class="grid-2">
+    <div class="card teal">
+      <div class="card-head">Active Reading Strategies</div>
+      <ul class="content-list">
+        <li>Read the whole transcript ONCE without coding</li>
+        <li>Notice emotional tone — what does it feel like?</li>
+        <li>Mark moments that surprise or interest you</li>
+        <li>Pay attention to repeated words or phrases</li>
+        <li>Note what is NOT said — silences matter too</li>
+        <li>Ask: <em>What is this person really communicating?</em></li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">What to Look For</div>
+      <ul class="content-list">
+        <li>How does the participant talk about their racial identity?</li>
+        <li>What emotions come up around race/racism?</li>
+        <li>How did their family shape their views?</li>
+        <li>What is their relationship to racial discrimination?</li>
+        <li>Any tensions or contradictions in what they say?</li>
+        <li>Signs of racial identity exploration or commitment</li>
+      </ul>
+    </div>
+  </div>
+  <div class="note">Remember: you can watch the video recording if written language alone doesn't capture tone, sarcasm, hesitation, or emotion.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S17 · P003 TRANSCRIPT
+══════════════════════════════════════════ -->
+<div class="slide" id="s17">
+  <div class="slide-title">Activity: Let's Read Together</div>
+  <div class="sub-title">Section 04 — Participant 003 · Age ~15, St. Louis MO</div>
+  <div class="banner">Read this excerpt from <strong>Participant 003</strong>. Read carefully — notice emotional tone, what is said, and what is NOT said.</div>
+
+  <div class="transcript-box">
+    <div class="transcript-head">Participant 003 &nbsp;·&nbsp; Racial Identity &amp; Colorism</div>
+    <div class="transcript-body">
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> How do you identify your race or ethnicity?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> African American.</div>
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> Is being African American important to you? What does it mean to you?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> <em>Yeah, I think it's important. But I don't think others do the same way... I feel like our race thinks it's important, but I don't think like White people, racist White people think that we're like not important. We're all important, but I'm pretty sure like not everyone thinks that.</em></div>
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> Is there an experience of racial discrimination that comes to mind?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> <em>I guess I'm like dark skinned, so people at school always say it to each other... you're dark. Or like, oh, you're a midnight, something like that. I guess they just think it's funny, but I don't really care about it that much.</em></div>
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> How did that situation make you feel?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> <span class="hl">"I didn't care. I don't care, but I did at first."</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S18 · P003 REFLECTION ACTIVITY
+══════════════════════════════════════════ -->
+<div class="slide" id="s18">
+  <div class="slide-title">P003 Reflection Questions</div>
+  <div class="sub-title">Section 04 — Discuss or write your thoughts below</div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">Q1. What patterns or tensions do you notice?</div>
+    <div class="prompt-hint">How does this participant talk about their racial identity?</div>
+    <textarea class="reflection-area" id="tr-1" placeholder="Your response…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('tr-1','sv-tr-1')">Save ✓</button>
+    <span class="saved-msg" id="sv-tr-1">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">Q2. What does "I did at first" tell us?</div>
+    <div class="prompt-hint">What is the rest of the quote NOT telling us?</div>
+    <textarea class="reflection-area" id="tr-2" placeholder="Your response…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('tr-2','sv-tr-2')">Save ✓</button>
+    <span class="saved-msg" id="sv-tr-2">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">Q3. What racial identity concept from your readings might connect here?</div>
+    <div class="prompt-hint">Think about MMRI, Nigrescence, or Butler-Barnes</div>
+    <textarea class="reflection-area" id="tr-3" placeholder="Your response…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('tr-3','sv-tr-3')">Save ✓</button>
+    <span class="saved-msg" id="sv-tr-3">Saved!</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S19 · SECTION 05 BREAK: OPEN CODING
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s19">
+  <div class="big-number">05</div>
+  <div class="section-label">Section 05</div>
+  <div class="section-title">Open Coding:<br>Let the Data Speak</div>
+  <div class="section-sub">How to label what you see in the transcripts</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S20 · WHAT IS OPEN CODING
+══════════════════════════════════════════ -->
+<div class="slide" id="s20">
+  <div class="slide-title">What Is Open Coding?</div>
+  <div class="sub-title">Section 05 — Open Coding</div>
+  <div class="quote-box">
+    "Open coding is the first analytical stage, where the researcher breaks data into discrete fragments — often line by line — and labels each with a descriptive code."
+    <cite>— Charmaz (2006)</cite>
+  </div>
+  <div class="grid-3">
+    <div class="card teal">
+      <div class="card-head">What You Do</div>
+      <ul class="content-list">
+        <li>Read line by line or idea by idea</li>
+        <li>Ask: <em>"What is happening here?"</em></li>
+        <li>Assign a short label (code) to each segment</li>
+        <li>Use the participant's own words when possible</li>
+        <li><strong>In-vivo codes</strong> = participant's exact language</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Example Codes</div>
+      <ul class="content-list">
+        <li>"Identity pride" — shows positive identity</li>
+        <li>"Emotional minimizing" — "I don't care"</li>
+        <li>"Parental warning" — safety messages</li>
+        <li>"Colorism experience" — skin tone comments</li>
+        <li>"Vicarious discrimination" — others' experiences</li>
+      </ul>
+    </div>
+    <div class="card teal">
+      <div class="card-head">Good Habits</div>
+      <ul class="content-list">
+        <li>There is no perfect code — start and revise</li>
+        <li>Write memos explaining why you chose a code</li>
+        <li>One segment can have multiple codes</li>
+        <li>Stay close to the data — don't jump to theories yet</li>
+        <li>Ask: <em>"What does this statement do?"</em></li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S21 · WORKED EXAMPLE: P015
+══════════════════════════════════════════ -->
+<div class="slide" id="s21">
+  <div class="slide-title">Worked Example: Coding in Action</div>
+  <div class="sub-title">Section 05 — Participant 015 · Notice how multiple codes apply to short passages</div>
+  <div class="grid-2" style="margin-top:10px">
+    <div>
+      <div class="transcript-box">
+        <div class="transcript-head">Participant 015 &nbsp;·&nbsp; Racial Identity &amp; Justice</div>
+        <div class="transcript-body" style="font-size:.82em">
+          <div class="t-line"><span class="speaker-i">Interviewer:</span> How does it make you feel?</div>
+          <div class="t-line"><span class="speaker-p">Participant:</span> <em>"In general, it makes me feel like <span class="hl">we're judged because of the color of our skin</span> and how we lived being slaves and stuff."</em></div>
+          <div class="t-line"><span class="speaker-p">Participant:</span> <em>"And <span class="hl">I'm proud of being Black,</span> but in general it makes me feel like <span class="hl">I'm not enough for everybody else.</span>"</em></div>
+          <div class="t-line"><span class="speaker-i">Interviewer:</span> In a perfect world, how would leaders address problems impacting the Black community?</div>
+          <div class="t-line"><span class="speaker-p">Participant:</span> <em>"They would address it by just working through it and talking about the situation and seeing what they could do to make it better."</em></div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div style="font-size:.8em;font-weight:700;color:rgba(255,255,255,.6);margin-bottom:8px;letter-spacing:.3px">SAMPLE CODES APPLIED:</div>
+      <div class="code-chip"><span class="chip-label">Race-Based Judgment</span><span class="chip-ref">Lines 2–3</span></div>
+      <div class="code-chip"><span class="chip-label">Generational Trauma Awareness</span><span class="chip-ref">Lines 2–3</span></div>
+      <div class="code-chip teal"><span class="chip-label">Racial Pride</span><span class="chip-ref">Line 4</span></div>
+      <div class="code-chip"><span class="chip-label">External Racial Devaluation</span><span class="chip-ref">Line 4</span></div>
+      <div class="code-chip navy"><span class="chip-label">Internal/External Tension</span><span class="chip-ref">Lines 3–4</span></div>
+      <div class="code-chip teal"><span class="chip-label">Justice Orientation</span><span class="chip-ref">Lines 5–6</span></div>
+      <div class="code-chip"><span class="chip-label">Community-Based Solution</span><span class="chip-ref">Lines 5–6</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S22 · CODING ACTIVITY: P001 + P012
+══════════════════════════════════════════ -->
+<div class="slide" id="s22">
+  <div class="slide-title">Coding Activity: Try It Yourself — P001 &amp; P012</div>
+  <div class="sub-title">Section 05 — Ask yourself: What is happening here? What is this person doing with this statement?</div>
+
+  <div class="coding-row" style="margin-top:10px">
+    <div class="coding-excerpt" style="border-radius:8px;border:2px solid rgba(42,140,122,.4)">
+      <div class="pid-bar" style="background:var(--teal)">P001</div>
+      <div class="excerpt-text">"Yeah, it means I'm part of a community and I'm part of a community that comes from a different side of history... I would say the sense of belonging. I would say being Black generally."</div>
+    </div>
+    <div class="code-input-box" style="border:2px solid rgba(42,140,122,.4)">
+      <div class="code-input-head" style="background:rgba(42,140,122,.4)">My codes:</div>
+      <div class="code-input-body">
+        <textarea class="reflection-area" id="code-1" placeholder="Code 1: …&#10;Code 2: …&#10;&#10;Memo: why I chose these…" style="min-height:80px;font-size:.82em"></textarea>
+        <button class="reflection-save" onclick="saveReflection('code-1','sv-c1')">Save ✓</button>
+        <span class="saved-msg" id="sv-c1">Saved!</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="coding-row">
+    <div class="coding-excerpt" style="border-radius:8px;border:2px solid rgba(201,168,76,.35)">
+      <div class="pid-bar" style="background:var(--cgold)">P012</div>
+      <div class="excerpt-text">"Yes. So I guess about the police and stuff, how it may be different — like just follow what they say and just go with what they say because they could just be doing it because the color of your skin."</div>
+    </div>
+    <div class="code-input-box" style="border:2px solid rgba(201,168,76,.35)">
+      <div class="code-input-head" style="background:rgba(139,105,20,.5)">My codes:</div>
+      <div class="code-input-body">
+        <textarea class="reflection-area" id="code-2" placeholder="Code 1: …&#10;Code 2: …&#10;&#10;Memo: why I chose these…" style="min-height:80px;font-size:.82em"></textarea>
+        <button class="reflection-save" onclick="saveReflection('code-2','sv-c2')">Save ✓</button>
+        <span class="saved-msg" id="sv-c2">Saved!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S23 · CODING ACTIVITY: P005 + P002
+══════════════════════════════════════════ -->
+<div class="slide" id="s23">
+  <div class="slide-title">Coding Activity: Try It Yourself — P005 &amp; P002</div>
+  <div class="sub-title">Section 05 — Continue coding with these two participants</div>
+
+  <div class="coding-row" style="margin-top:10px">
+    <div class="coding-excerpt" style="border-radius:8px;border:2px solid rgba(42,140,122,.4)">
+      <div class="pid-bar" style="background:var(--teal)">P005</div>
+      <div class="excerpt-text">"I used to go to this school and there was this girl, she's like my friend, but she just says the N word... it didn't really affect me, but like, yeah... I kind of just laughed and played it off."</div>
+    </div>
+    <div class="code-input-box" style="border:2px solid rgba(42,140,122,.4)">
+      <div class="code-input-head" style="background:rgba(42,140,122,.4)">My codes:</div>
+      <div class="code-input-body">
+        <textarea class="reflection-area" id="code-3" placeholder="Code 1: …&#10;Code 2: …&#10;&#10;Memo: why I chose these…" style="min-height:80px;font-size:.82em"></textarea>
+        <button class="reflection-save" onclick="saveReflection('code-3','sv-c3')">Save ✓</button>
+        <span class="saved-msg" id="sv-c3">Saved!</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="coding-row">
+    <div class="coding-excerpt" style="border-radius:8px;border:2px solid rgba(27,58,107,.5)">
+      <div class="pid-bar" style="background:var(--navy)">P002</div>
+      <div class="excerpt-text">"Being African American is very important to me because there's so much heritage and undiscovered things behind being African American... My mom always tells me to be a strong Black woman."</div>
+    </div>
+    <div class="code-input-box" style="border:2px solid rgba(27,58,107,.5)">
+      <div class="code-input-head" style="background:rgba(27,58,107,.5)">My codes:</div>
+      <div class="code-input-body">
+        <textarea class="reflection-area" id="code-4" placeholder="Code 1: …&#10;Code 2: …&#10;&#10;Memo: why I chose these…" style="min-height:80px;font-size:.82em"></textarea>
+        <button class="reflection-save" onclick="saveReflection('code-4','sv-c4')">Save ✓</button>
+        <span class="saved-msg" id="sv-c4">Saved!</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S24 · SECTION 06 BREAK: THEORY
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s24">
+  <div class="big-number">06</div>
+  <div class="section-label">Section 06</div>
+  <div class="section-title">The Theories<br>You've Been Reading</div>
+  <div class="section-sub">Connecting racial identity frameworks to the transcript data</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S25 · THEORY OVERVIEW
+══════════════════════════════════════════ -->
+<div class="slide" id="s25">
+  <div class="slide-title">Racial Identity Theory Overview</div>
+  <div class="sub-title">Section 06 — You've read these frameworks. Now use them as lenses.</div>
+  <div class="grid-3" style="margin-top:10px">
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(42,140,122,.5)">MMRI (Sellers et al., 1998)</div>
+      <div class="theory-body">Salience · Centrality · Regard (public/private) · Ideology — 4 dimensions of African American racial identity</div>
+    </div>
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(139,105,20,.6)">Nigrescence (Cross, 1971/2022)</div>
+      <div class="theory-body">5 Stages of Black racial identity: Pre-Encounter → Encounter → Immersion-Emersion → Internalization → Commitment</div>
+    </div>
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(42,140,122,.5)">ERI Development (Umaña-Taylor)</div>
+      <div class="theory-body">Ethnic &amp; Racial Identity developmental framework — exploration, resolution, affirmation across adolescence</div>
+    </div>
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(27,58,107,.6)">Ethnic Identity (Phinney &amp; Ong)</div>
+      <div class="theory-body">Ethnic identity as dynamic, multidimensional construct — exploration and commitment. MEIM measure.</div>
+    </div>
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(139,105,20,.6)">Racial Socialization (Butler-Barnes)</div>
+      <div class="theory-body">How parents' messages shape adolescent racial identity; mediator between discrimination and identity outcomes</div>
+    </div>
+    <div class="theory-item">
+      <div class="theory-head" style="background:rgba(42,140,122,.5)">Nigrescence &amp; BLM (Cross et al. 2022)</div>
+      <div class="theory-body">How police violence (George Floyd, Sonya Massey) functions as an Encounter event in identity development</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S26 · MMRI DEEP DIVE
+══════════════════════════════════════════ -->
+<div class="slide" id="s26">
+  <div class="slide-title">Deep Dive: MMRI — The 4 Dimensions</div>
+  <div class="sub-title">Section 06 — Sellers et al. (1998)</div>
+  <div class="quote-box">
+    "The MMRI proposes 4 dimensions of African American racial identity: salience, centrality, regard, and ideology."
+    <cite>— Sellers et al. (1998)</cite>
+  </div>
+  <div class="grid-2">
+    <div class="card gold">
+      <div class="card-head">Salience</div>
+      <div style="font-size:.85em;color:rgba(255,255,255,.85)"><strong>How relevant is race to your self-concept in THIS moment?</strong></div>
+      <div style="margin-top:8px;font-size:.82em;font-style:italic;color:rgba(255,255,255,.55)">In the transcripts: "I'm at school and someone makes a comment about my hair" — race becomes salient in that moment.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Centrality</div>
+      <div style="font-size:.85em;color:rgba(255,255,255,.85)"><strong>How central is race to how you GENERALLY define yourself?</strong></div>
+      <div style="margin-top:8px;font-size:.82em;font-style:italic;color:rgba(255,255,255,.55)">P001: "The sense of belonging... being part of a community" — suggests race is high in centrality.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Regard (Public &amp; Private)</div>
+      <div style="font-size:.85em;color:rgba(255,255,255,.85)"><strong>Private:</strong> How do you feel about being Black? &nbsp;<strong>Public:</strong> How do you think others view Black people?</div>
+      <div style="margin-top:8px;font-size:.82em;font-style:italic;color:rgba(255,255,255,.55)">P015: "I'm proud of being Black, but... I'm not enough for everybody else" — high private regard, awareness of negative public regard.</div>
+    </div>
+    <div class="card gold">
+      <div class="card-head">Ideology</div>
+      <div style="font-size:.85em;color:rgba(255,255,255,.85)"><strong>Your beliefs about how Black people should respond to their position in society.</strong></div>
+      <div style="margin-top:8px;font-size:.82em;font-style:italic;color:rgba(255,255,255,.55)">Ranges from Nationalist to Assimilationist — what messages did parents give? What does the participant believe?</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S27 · NIGRESCENCE STAGES
+══════════════════════════════════════════ -->
+<div class="slide" id="s27">
+  <div class="slide-title">Deep Dive: Nigrescence — Stages of Black Identity</div>
+  <div class="sub-title">Section 06 — Cross (1971, 2022)</div>
+  <div class="quote-box">
+    "From the vantage point of Nigrescence theory, George Floyd's murder was an Encounter that expanded awareness about the BLM movement at levels beyond the leaders' wildest expectations."
+    <cite>— Cross et al. (2022)</cite>
+  </div>
+  <div class="stages-row">
+    <div class="stage-block">
+      <div class="stage-head" style="background:rgba(27,58,107,.7)">Stage 1: Pre-Encounter</div>
+      <div class="stage-body">Race is not salient. May adopt Eurocentric worldview or simply not think much about racial identity.</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="stage-block">
+      <div class="stage-head" style="background:rgba(139,105,20,.6)">Stage 2: Encounter</div>
+      <div class="stage-body">A triggering event (Floyd, Sonya Massey, personal discrimination) forces racial awareness. Changes everything.</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="stage-block">
+      <div class="stage-head" style="background:rgba(42,140,122,.5)">Stage 3: Immersion-Emersion</div>
+      <div class="stage-body">Deep dive into Black culture and identity. Intense emotions — anger, pride, or both. Rejects non-Black frameworks.</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="stage-block">
+      <div class="stage-head" style="background:rgba(139,105,20,.6)">Stage 4: Internalization</div>
+      <div class="stage-body">Secure, stable Black identity. Race is central but not the only lens. Connects with others.</div>
+    </div>
+    <div class="stage-arrow">→</div>
+    <div class="stage-block">
+      <div class="stage-head" style="background:rgba(42,140,122,.5)">Stage 5: Commitment</div>
+      <div class="stage-body">Active commitment to social justice. Advocacy, mentoring, activism as expressions of identity.</div>
+    </div>
+  </div>
+  <div class="note">Look for <strong>Encounter events</strong> in transcripts — moments when police brutality, school discrimination, or direct incidents shifted the participant's racial awareness.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S28 · RACIAL SOCIALIZATION
+══════════════════════════════════════════ -->
+<div class="slide" id="s28">
+  <div class="slide-title">Deep Dive: Racial Socialization</div>
+  <div class="sub-title">Section 06 — Butler-Barnes (2018)</div>
+  <div class="grid-2" style="margin-top:10px">
+    <div class="card teal">
+      <div class="card-head">Types of Racial Socialization Messages</div>
+      <ul class="content-list">
+        <li><strong>Cultural Socialization:</strong> Celebrating Black heritage, history, and pride</li>
+        <li><strong>Preparation for Bias:</strong> Warnings about racism and how to handle it</li>
+        <li><strong>Egalitarianism:</strong> All races are equal, treat everyone the same</li>
+        <li><strong>Promotion of Mistrust:</strong> Be cautious around other racial groups</li>
+        <li><strong>Behavioral Guidance:</strong> Specific codes of conduct to stay safe</li>
+      </ul>
+    </div>
+    <div class="card gold">
+      <div class="card-head">What to Look For in Transcripts</div>
+      <ul class="content-list">
+        <li>What messages did parents explicitly give?</li>
+        <li>Were the messages protective or empowering — or both?</li>
+        <li>Did gender shape the parental messages? (P002: "strong Black woman")</li>
+        <li>Did police/law enforcement come up? (P012: "follow what they say")</li>
+        <li>How did the participant receive the messages?</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S29 · P004 THEORY ACTIVITY
+══════════════════════════════════════════ -->
+<div class="slide" id="s29">
+  <div class="slide-title">Activity: Connect Codes to Theory</div>
+  <div class="sub-title">Section 06 — Read the excerpt, apply a code, then ask: which theory helps explain what you see?</div>
+
+  <div class="transcript-box" style="margin-bottom:12px">
+    <div class="transcript-head">Participant 004 &nbsp;·&nbsp; Racial Identity + Vicarious Violence</div>
+    <div class="transcript-body" style="font-size:.84em">
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> What does it mean to you to be Black?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> <em>"It means being part of a community and it's your identity — it's who you are."</em></div>
+      <div class="t-line"><span class="speaker-i">Interviewer:</span> Is there racial discrimination that comes to mind?</div>
+      <div class="t-line"><span class="speaker-p">Participant:</span> <em>"The girl Sonya Massey. And a bunch of police brutality stuff that's happened."</em></div>
+      <div class="t-line" style="color:rgba(255,255,255,.45);font-style:italic">(Rating racial identity importance at 7 out of 10)</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:10px">
+    <div class="prompt-row" style="margin-bottom:0">
+      <div class="prompt-q" style="color:var(--gold)">Your Open Code</div>
+      <textarea class="reflection-area" id="th-1" placeholder="What is happening here? Label it." rows="2"></textarea>
+      <button class="reflection-save" onclick="saveReflection('th-1','sv-th1')">Save ✓</button>
+      <span class="saved-msg" id="sv-th1">Saved!</span>
+    </div>
+    <div class="prompt-row" style="margin-bottom:0">
+      <div class="prompt-q" style="color:#6FD8C4">Which Theory Connects?</div>
+      <textarea class="reflection-area" id="th-2" placeholder="MMRI? Nigrescence? Racial Socialization? Why?" rows="2"></textarea>
+      <button class="reflection-save" onclick="saveReflection('th-2','sv-th2')">Save ✓</button>
+      <span class="saved-msg" id="sv-th2">Saved!</span>
+    </div>
+    <div class="prompt-row" style="margin-bottom:0">
+      <div class="prompt-q" style="color:#9DB8E8">What Would You Probe Further?</div>
+      <textarea class="reflection-area" id="th-3" placeholder="What follow-up question would you want answered?" rows="2"></textarea>
+      <button class="reflection-save" onclick="saveReflection('th-3','sv-th3')">Save ✓</button>
+      <span class="saved-msg" id="sv-th3">Saved!</span>
+    </div>
+    <div class="prompt-row" style="margin-bottom:0">
+      <div class="prompt-q" style="color:var(--gold)">How Does Your Positionality Affect This?</div>
+      <textarea class="reflection-area" id="th-4" placeholder="What in your own identity shapes how you're reading this?" rows="2"></textarea>
+      <button class="reflection-save" onclick="saveReflection('th-4','sv-th4')">Save ✓</button>
+      <span class="saved-msg" id="sv-th4">Saved!</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S30 · KEY QUESTION: P004
+══════════════════════════════════════════ -->
+<div class="slide" id="s30">
+  <div class="slide-title">Key Question: P004 Analysis</div>
+  <div class="sub-title">Section 06 — Putting it all together</div>
+
+  <div class="key-q" style="margin-top:16px">
+    <div class="key-q-label">Key Question</div>
+    <div class="key-q-text">P004 rates racial identity as 7/10 — but says Sonya Massey and police brutality is what comes to mind when asked about discrimination. Using Nigrescence theory, what might this tell us about where this participant is in their racial identity development?</div>
+  </div>
+
+  <div style="margin-top:14px">
+    <textarea class="reflection-area" id="th-kq" placeholder="Your response to the key question — connect specific language from P004 to Nigrescence stages, MMRI dimensions, or both…" rows="5"></textarea>
+    <button class="reflection-save" onclick="saveReflection('th-kq','sv-kq')">Save ✓</button>
+    <span class="saved-msg" id="sv-kq">Saved!</span>
+  </div>
+
+  <div class="note" style="margin-top:14px">Consider: Does citing Sonya Massey suggest an <strong>Encounter event</strong>? Does a 7/10 rating suggest racial identity is becoming more <strong>central</strong> (MMRI) but not yet fully resolved? What would probe deeper?</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S31 · SECTION 07 BREAK: NEXT STEPS
+══════════════════════════════════════════ -->
+<div class="slide slide-section" id="s31">
+  <div class="big-number">07</div>
+  <div class="section-label">Section 07</div>
+  <div class="section-title">Your Research Arc<br>This Summer</div>
+  <div class="section-sub">What comes next and how it all connects</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S32 · SUMMER ROADMAP
+══════════════════════════════════════════ -->
+<div class="slide" id="s32">
+  <div class="slide-title">Your Summer Research Roadmap</div>
+  <div class="sub-title">Section 07 — Your Research Arc</div>
+  <div class="grid-4" style="margin-top:14px">
+    <div class="roadmap-card">
+      <div class="roadmap-head" style="background:rgba(42,140,122,.5)">Now</div>
+      <div class="roadmap-body">
+        <ul class="content-list">
+          <li>Read all assigned transcripts</li>
+          <li>Watch video recordings for clarity</li>
+          <li>Note questions you have</li>
+          <li>Start positionality draft</li>
+        </ul>
+      </div>
+    </div>
+    <div class="roadmap-card">
+      <div class="roadmap-head" style="background:rgba(139,105,20,.6)">Mid-Summer</div>
+      <div class="roadmap-body">
+        <ul class="content-list">
+          <li>Open code transcripts using GT</li>
+          <li>Write memos after each transcript</li>
+          <li>Start connecting codes to theory</li>
+          <li>Identify emerging themes</li>
+        </ul>
+      </div>
+    </div>
+    <div class="roadmap-card">
+      <div class="roadmap-head" style="background:rgba(42,140,122,.5)">Late Summer</div>
+      <div class="roadmap-body">
+        <ul class="content-list">
+          <li>Develop focused codes &amp; categories</li>
+          <li>Link themes to MMRI, Nigrescence, etc.</li>
+          <li>Write up key findings</li>
+          <li>Refine positionality statement</li>
+        </ul>
+      </div>
+    </div>
+    <div class="roadmap-card">
+      <div class="roadmap-head" style="background:rgba(27,58,107,.7)">End of Summer</div>
+      <div class="roadmap-body">
+        <ul class="content-list">
+          <li>Present your analysis</li>
+          <li>Share what you found</li>
+          <li>What theory best fits?</li>
+          <li>What surprised you?</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="note">You'll meet regularly with Dr. Martin's team. Keep your memos — they become the story of your analytical process. Ask questions often.</div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S33 · FINAL REFLECTION
+══════════════════════════════════════════ -->
+<div class="slide" id="s33">
+  <div class="slide-title">Final Reflection: Before You Go</div>
+  <div class="sub-title">Section 07 — What are you taking away from today?</div>
+  <div class="activity-label" style="margin-top:12px">Your responses save automatically to your browser</div>
+
+  <div class="prompt-row" style="margin-top:14px">
+    <div class="prompt-q">One thing I learned today</div>
+    <textarea class="reflection-area" id="final-1" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('final-1','sv-f1')">Save ✓</button>
+    <span class="saved-msg" id="sv-f1">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">One question I still have</div>
+    <textarea class="reflection-area" id="final-2" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('final-2','sv-f2')">Save ✓</button>
+    <span class="saved-msg" id="sv-f2">Saved!</span>
+  </div>
+
+  <div class="prompt-row">
+    <div class="prompt-q">One thing I'm excited to do with the transcripts</div>
+    <textarea class="reflection-area" id="final-3" placeholder="Write here…" rows="2"></textarea>
+    <button class="reflection-save" onclick="saveReflection('final-3','sv-f3')">Save ✓</button>
+    <span class="saved-msg" id="sv-f3">Saved!</span>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+  S34 · CLOSING
+══════════════════════════════════════════ -->
+<div class="slide slide-cover" id="s34">
+  <div style="flex:1;display:flex;flex-direction:column;justify-content:center;position:relative">
+    <div style="position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--gold);border-radius:4px"></div>
+    <div style="position:absolute;left:8px;right:0;bottom:60px;height:4px;background:var(--teal)"></div>
+    <div style="padding-left:28px">
+      <div class="close-title">YOU ARE<br>THE FIRST.</div>
+      <div class="close-sub">No one has analyzed these adolescent voices before.<br>What you find matters.</div>
+      <div class="close-divider"></div>
+      <div class="close-items">
+        <div class="close-item">
+          <div class="close-num">1</div>
+          <div class="close-text">Stay curious — no code is wrong at this stage</div>
+        </div>
+        <div class="close-item">
+          <div class="close-num">2</div>
+          <div class="close-text">Read slowly — these are real young people sharing real experiences</div>
+        </div>
+        <div class="close-item">
+          <div class="close-num">3</div>
+          <div class="close-text">Write memos — your thinking is data too</div>
+        </div>
+        <div class="close-item">
+          <div class="close-num">4</div>
+          <div class="close-text">Ask questions — Dr. Martin's team is a resource</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /#stage -->
+
+<!-- BOTTOM NAV -->
+<div id="nav">
+  <button class="nav-btn" id="btn-prev" onclick="changeSlide(-1)" disabled>← Back</button>
+  <div id="dots"></div>
+  <button class="nav-btn" id="btn-next" onclick="changeSlide(1)">Next →</button>
+</div>
+
+</div><!-- /#shell -->
+
+<script>
+let current = 1;
+const TOTAL = 34;
+const visited = new Set([1]);
+
+function goTo(n) {
+  if (n < 1 || n > TOTAL) return;
+  document.getElementById('s' + current).classList.remove('active');
+  current = n;
+  visited.add(n);
+  document.getElementById('s' + current).classList.add('active');
+  updateProgress();
+  buildDots();
+}
+
+function changeSlide(dir) { goTo(current + dir); }
+
+function updateProgress() {
+  document.getElementById('progress-fill').style.width = ((current - 1) / (TOTAL - 1) * 100) + '%';
+  document.getElementById('slide-counter').textContent = current + ' / ' + TOTAL;
+  document.getElementById('btn-prev').disabled = current === 1;
+  document.getElementById('btn-next').disabled = current === TOTAL;
+}
+
+function buildDots() {
+  const c = document.getElementById('dots');
+  c.innerHTML = '';
+  for (let i = 1; i <= TOTAL; i++) {
+    const d = document.createElement('button');
+    d.className = 'dot' + (visited.has(i) ? ' visited' : '') + (i === current ? ' current' : '');
+    d.onclick = () => goTo(i);
+    c.appendChild(d);
+  }
+}
+
+// Keyboard navigation
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') changeSlide(1);
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') changeSlide(-1);
+});
+
+// Reflection save
+function saveReflection(areaId, savedId) {
+  try { localStorage.setItem('rat_' + areaId, document.getElementById(areaId).value); } catch(e) {}
+  if (savedId) {
+    const s = document.getElementById(savedId);
+    if (s) { s.style.display = 'inline'; setTimeout(() => s.style.display = 'none', 2500); }
+  }
+}
+
+// Auto-save on input
+document.querySelectorAll('textarea.reflection-area').forEach(ta => {
+  ta.addEventListener('input', () => {
+    try { localStorage.setItem('rat_' + ta.id, ta.value); } catch(e) {}
+  });
+});
+
+// Load saved responses
+function loadResponses() {
+  document.querySelectorAll('textarea.reflection-area').forEach(ta => {
+    try {
+      const saved = localStorage.getItem('rat_' + ta.id);
+      if (saved) ta.value = saved;
+    } catch(e) {}
+  });
+}
+
+// Restore last slide
+window.addEventListener('DOMContentLoaded', () => {
+  loadResponses();
+  try {
+    const last = parseInt(localStorage.getItem('rat_slide') || '1');
+    if (last && last >= 1 && last <= TOTAL) {
+      for (let i = 1; i <= last; i++) visited.add(i);
+      goTo(last);
+      return;
+    }
+  } catch(e) {}
+  updateProgress();
+  buildDots();
+});
+
+// Save current slide on navigate
+const _origGoTo = goTo;
+function goTo(n) {
+  if (n < 1 || n > TOTAL) return;
+  document.getElementById('s' + current).classList.remove('active');
+  current = n;
+  visited.add(n);
+  document.getElementById('s' + current).classList.add('active');
+  try { localStorage.setItem('rat_slide', current); } catch(e) {}
+  updateProgress();
+  buildDots();
+}
+
+// Init
+updateProgress();
+buildDots();
+</script>
+</body>
+</html>
